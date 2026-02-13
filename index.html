@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Pelajaran Maker</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="material-icons">schedule</i>
+                <h1>Jadwal Pelajaran Maker</h1>
+            </div>
+            <nav class="nav-desktop">
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+                    <li><a href="#guru" class="nav-link" data-page="guru">Guru</a></li>
+                    <li><a href="#kelas" class="nav-link" data-page="kelas">Kelas</a></li>
+                    <li><a href="#jam" class="nav-link" data-page="jam">Jam Pelajaran</a></li>
+                    <li><a href="#guru-mapel" class="nav-link" data-page="guru-mapel">Guru-Mapel</a></li>
+                    <li><a href="#jadwal-grid" class="nav-link" data-page="jadwal-grid">Jadwal Grid</a></li>
+                </ul>
+            </nav>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="material-icons">menu</i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page content will be dynamically loaded here -->
+        <div id="pageContent"></div>
+    </main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="nav-mobile">
+        <a href="#dashboard" class="nav-link active" data-page="dashboard">
+            <i class="material-icons">dashboard</i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#guru" class="nav-link" data-page="guru">
+            <i class="material-icons">person</i>
+            <span>Guru</span>
+        </a>
+        <a href="#kelas" class="nav-link" data-page="kelas">
+            <i class="material-icons">class</i>
+            <span>Kelas</span>
+        </a>
+        <a href="#jadwal-grid" class="nav-link" data-page="jadwal-grid">
+            <i class="material-icons">grid_on</i>
+            <span>Jadwal</span>
+        </a>
+    </nav>
+
+    <!-- Modal Container -->
+    <div class="modal-container" id="modalContainer"></div>
+
+    <!-- Templates -->
+    <template id="dashboardTemplate">
+        <div class="page-header">
+            <h2>Dashboard</h2>
+            <p>Selamat datang di Aplikasi Jadwal Pelajaran Maker</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="material-icons">person</i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalGuru">0</h3>
+                    <p>Total Guru</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="material-icons">class</i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalKelas">0</h3>
+                    <p>Total Kelas</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <h3>Akses Cepat</h3>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="addGuruBtn">
+                    <i class="material-icons">add</i>
+                    Tambah Guru
+                </button>
+                <button class="btn btn-primary" id="addKelasBtn">
+                    <i class="material-icons">add</i>
+                    Tambah Kelas
+                </button>
+            </div>
+        </div>
+        
+        <div class="notifications" id="notifications">
+            <h3>Notifikasi</h3>
+            <div id="notificationList">
+                <p>Tidak ada notifikasi saat ini</p>
+            </div>
+        </div>
+    </template>
+
+    <template id="guruTemplate">
+        <div class="page-header">
+            <h2>Manajemen Guru</h2>
+            <button class="btn btn-primary" id="addGuruBtn">
+                <i class="material-icons">add</i>
+                Tambah Guru
+            </button>
+        </div>
+        
+        <div class="search-container">
+            <div class="form-group">
+                <input type="text" id="searchGuru" class="form-input" placeholder="Cari guru...">
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>NIP</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="guruTableBody">
+                    <!-- Guru data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="kelasTemplate">
+        <div class="page-header">
+            <h2>Manajemen Kelas</h2>
+            <button class="btn btn-primary" id="addKelasBtn">
+                <i class="material-icons">add</i>
+                Tambah Kelas
+            </button>
+        </div>
+        
+        <div class="search-container">
+            <div class="form-group">
+                <input type="text" id="searchKelas" class="form-input" placeholder="Cari kelas...">
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Kelas</th>
+                        <th>Tingkat</th>
+                        <th>Jurusan</th>
+                        <th>Wali Kelas</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="kelasTableBody">
+                    <!-- Kelas data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="jamTemplate">
+        <div class="page-header">
+            <h2>Konfigurasi Jam Pelajaran</h2>
+            <button class="btn btn-primary" id="addJamBtn">
+                <i class="material-icons">add</i>
+                Tambah Konfigurasi
+            </button>
+        </div>
+        
+        <div id="jamConfigList">
+            <!-- Jam configurations will be loaded here -->
+        </div>
+    </template>
+
+
+    <template id="guruFormTemplate">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="guruFormTitle">Tambah Guru</h3>
+                <button class="modal-close" id="closeGuruForm">
+                    <i class="material-icons">close</i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="guruForm">
+                    <div class="form-group">
+                        <label class="form-label" for="guruNama">Nama Lengkap</label>
+                        <input type="text" id="guruNama" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="guruNIP">NIP</label>
+                        <input type="text" id="guruNIP" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="guruMataPelajaran">Mata Pelajaran (Opsional)</label>
+                        <div class="form-help">
+                            <small>Guru dapat mengajar mata pelajaran apa saja saat membuat jadwal</small>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="guruMataPelajaran" class="form-input" placeholder="Tambah mata pelajaran (opsional)">
+                            <button type="button" class="btn btn-secondary" id="addMataPelajaran">
+                                <i class="material-icons">add</i>
+                            </button>
+                        </div>
+                        <div id="mataPelajaranList" class="tag-list">
+                            <!-- Mata pelajaran tags will be added here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="guruKontak">Kontak</label>
+                        <input type="text" id="guruKontak" class="form-input">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelGuruForm">Batal</button>
+                <button type="button" class="btn btn-primary" id="saveGuruForm">Simpan</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="kelasFormTemplate">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="kelasFormTitle">Tambah Kelas</h3>
+                <button class="modal-close" id="closeKelasForm">
+                    <i class="material-icons">close</i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="kelasForm">
+                    <div class="form-group">
+                        <label class="form-label" for="kelasNama">Nama Kelas</label>
+                        <input type="text" id="kelasNama" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="kelasTingkat">Tingkat</label>
+                        <select id="kelasTingkat" class="form-input">
+                            <option value="">Pilih Tingkat</option>
+                            <option value="VII">VII</option>
+                            <option value="VIII">VIII</option>
+                            <option value="IX">IX</option>
+                            <option value="X">X</option>
+                            <option value="XI">XI</option>
+                            <option value="XII">XII</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="kelasJurusan">Jurusan</label>
+                        <select id="kelasJurusan" class="form-input">
+                            <option value="">Tidak Ada</option>
+                            <option value="IPA">IPA</option>
+                            <option value="IPS">IPS</option>
+                            <option value="Bahasa">Bahasa</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="kelasWaliKelas">Wali Kelas</label>
+                        <select id="kelasWaliKelas" class="form-input">
+                            <option value="">Pilih Wali Kelas</option>
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="kelasKapasitas">Kapasitas</label>
+                        <input type="number" id="kelasKapasitas" class="form-input" min="1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelKelasForm">Batal</button>
+                <button type="button" class="btn btn-primary" id="saveKelasForm">Simpan</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="jamFormTemplate">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="jamFormTitle">Tambah Konfigurasi Jam Pelajaran</h3>
+                <button class="modal-close" id="closeJamForm">
+                    <i class="material-icons">close</i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="jamForm">
+                    <div class="form-group">
+                        <label class="form-label" for="jamNama">Nama Konfigurasi</label>
+                        <input type="text" id="jamNama" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Hari Aktif</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Senin" checked>
+                                Senin
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Selasa" checked>
+                                Selasa
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Rabu" checked>
+                                Rabu
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Kamis" checked>
+                                Kamis
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Jumat" checked>
+                                Jumat
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Sabtu">
+                                Sabtu
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Minggu">
+                                Minggu
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Jam Pelajaran</label>
+                        <div id="jamPelajaranList">
+                            <!-- Jam pelajaran items will be added here -->
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="addJamPelajaran">
+                            <i class="material-icons">add</i>
+                            Tambah Jam
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelJamForm">Batal</button>
+                <button type="button" class="btn btn-primary" id="saveJamForm">Simpan</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="jamPelajaranFormTemplate">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="jamPelajaranFormTitle">Tambah Jam Pelajaran</h3>
+                <button class="modal-close" id="closeJamPelajaranForm">
+                    <i class="material-icons">close</i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="jamPelajaranForm">
+                    <div class="form-group">
+                        <label class="form-label" for="jamNama">Nama Jam</label>
+                        <input type="text" id="jamNama" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="jamMulai">Waktu Mulai</label>
+                            <input type="time" id="jamMulai" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="jamSelesai">Waktu Selesai</label>
+                            <input type="time" id="jamSelesai" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="jamIstirahat">
+                            Jam Istirahat
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelJamPelajaranForm">Batal</button>
+                <button type="button" class="btn btn-primary" id="saveJamPelajaranForm">Simpan</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Schedule Grid Template -->
+    <template id="scheduleGridTemplate">
+        <div class="schedule-page">
+            <div class="schedule-header">
+                <div class="schedule-filters">
+                    <div class="filter-group">
+                        <label for="filterHari">Hari:</label>
+                        <select id="filterHari">
+                            <option value="all">Semua Hari</option>
+                            <option value="senin">Senin</option>
+                            <option value="selasa">Selasa</option>
+                            <option value="rabu">Rabu</option>
+                            <option value="kamis">Kamis</option>
+                            <option value="jumat">Jumat</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button id="exportJadwalBtn" class="btn btn-secondary">
+                            <i class="material-icons">download</i> Export
+                        </button>
+                        <button id="createJadwalBtn" class="btn btn-primary">
+                            <i class="material-icons">add</i> Tambah Jadwal
+                        </button>
+                    </div>
+                </div>
+                <div class="class-tabs-container">
+                    <div class="class-tabs" id="classTabs">
+                        <!-- Tab kelas akan di-generate secara dinamis -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="schedule-content">
+                <div class="schedule-grid-container">
+                    <div class="schedule-grid" id="scheduleGrid">
+                        <!-- Grid jadwal akan di-generate secara dinamis -->
+                    </div>
+                </div>
+                
+                <div class="schedule-sidebar">
+                    <div class="sidebar-header">
+                        <h3>Guru-Mapel Kelas</h3>
+                        <button id="addKelasGuruMapelBtn" class="btn btn-sm btn-primary">
+                            <i class="material-icons">add</i> Tambah
+                        </button>
+                    </div>
+                    
+                    <div class="sidebar-content">
+                        <div class="kelas-info" id="kelasInfo">
+                            <!-- Info kelas akan di-generate secara dinamis -->
+                        </div>
+                        
+                        <div class="guru-mapel-list" id="kelasGuruMapelList">
+                            <!-- Daftar guru-mapel akan di-generate secara dinamis -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Guru-Mapel Template -->
+    <template id="guruMapelTemplate">
+        <div class="guru-mapel-page">
+            <div class="page-header">
+                <h2>Manajemen Guru dan Mata Pelajaran</h2>
+                <button id="addGuruMapelBtn" class="btn btn-primary">
+                    <i class="material-icons">add</i> Tambah Guru-Mapel
+                </button>
+            </div>
+            
+            <div class="guru-mapel-list">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Guru</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Jam/Minggu</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guruMapelTableBody">
+                            <!-- Data akan di-generate secara dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Guru-Mapel Form Template -->
+    <template id="guruMapelFormTemplate">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="formTitle">Tambah Guru-Mapel</h3>
+                    <button id="closeFormBtn" class="btn-icon">
+                        <i class="material-icons">close</i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <form id="guruMapelForm">
+                        <div class="form-group">
+                            <label for="guruInput">Nama Guru:</label>
+                            <div class="input-with-suggestion">
+                                <input type="text" id="guruInput" class="form-control" placeholder="Masukkan nama guru">
+                                <button type="button" id="selectGuruBtn" class="btn btn-secondary">
+                                    <i class="material-icons">person_search</i> Pilih
+                                </button>
+                            </div>
+                            <div id="guruSuggestions" class="suggestions-box hidden">
+                                <!-- Suggestions will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mapelInput">Mata Pelajaran:</label>
+                            <div class="input-with-suggestion">
+                                <input type="text" id="mapelInput" class="form-control" placeholder="Masukkan mata pelajaran">
+                                <button type="button" id="selectMapelBtn" class="btn btn-secondary">
+                                    <i class="material-icons">book</i> Pilih
+                                </button>
+                            </div>
+                            <div id="mapelSuggestions" class="suggestions-box hidden">
+                                <!-- Suggestions will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="jamPerMingguInput">Jumlah Jam per Minggu:</label>
+                            <input type="number" id="jamPerMingguInput" class="form-control" min="1" max="40" placeholder="Masukkan jumlah jam">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="warnaInput">Warna Mata Pelajaran:</label>
+                            <div class="color-picker">
+                                <input type="color" id="warnaInput" class="form-control-color">
+                                <div class="preset-colors">
+                                    <button type="button" class="color-preset" data-color="#3498db" style="background-color: #3498db"></button>
+                                    <button type="button" class="color-preset" data-color="#e74c3c" style="background-color: #e74c3c"></button>
+                                    <button type="button" class="color-preset" data-color="#2ecc71" style="background-color: #2ecc71"></button>
+                                    <button type="button" class="color-preset" data-color="#f39c12" style="background-color: #f39c12"></button>
+                                    <button type="button" class="color-preset" data-color="#9b59b6" style="background-color: #9b59b6"></button>
+                                    <button type="button" class="color-preset" data-color="#1abc9c" style="background-color: #1abc9c"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="modal-footer">
+                    <button id="cancelFormBtn" class="btn btn-secondary">Batal</button>
+                    <button id="saveFormBtn" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Guru Selection Template -->
+    <template id="guruSelectionTemplate">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Pilih Guru</h3>
+                    <button id="closeGuruSelectionBtn" class="btn-icon">
+                        <i class="material-icons">close</i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="search-box">
+                        <input type="text" id="guruSearchInput" class="form-control" placeholder="Cari guru...">
+                    </div>
+                    
+                    <div class="guru-list" id="guruList">
+                        <!-- Guru list will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button id="cancelGuruSelectionBtn" class="btn btn-secondary">Batal</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Mapel Selection Template -->
+    <template id="mapelSelectionTemplate">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Pilih Mata Pelajaran</h3>
+                    <button id="closeMapelSelectionBtn" class="btn-icon">
+                        <i class="material-icons">close</i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="mapel-list" id="mapelList">
+                        <!-- Mapel list will be populated here -->
+                    </div>
+                    
+                    <div class="custom-mapel">
+                        <h4>Tambah Mata Pelajaran Baru:</h4>
+                        <input type="text" id="customMapelInput" class="form-control" placeholder="Masukkan nama mata pelajaran baru...">
+                        <button id="addCustomMapelBtn" class="btn btn-secondary">
+                            <i class="material-icons">add</i> Tambah
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button id="cancelMapelSelectionBtn" class="btn btn-secondary">Batal</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Kelas Guru-Mapel Form Template -->
+    <template id="kelasGuruMapelFormTemplate">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="kelasFormTitle">Tambah Guru-Mapel Kelas</h3>
+                    <button id="closeKelasFormBtn" class="btn-icon">
+                        <i class="material-icons">close</i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <form id="kelasGuruMapelForm">
+                        <div class="form-group">
+                            <label for="kelasIdInput">Kelas:</label>
+                            <input type="text" id="kelasIdInput" class="form-control" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="kelasGuruInput">Guru:</label>
+                            <div class="input-with-suggestion">
+                                <input type="text" id="kelasGuruInput" class="form-control" placeholder="Masukkan nama guru">
+                                <button type="button" id="selectKelasGuruBtn" class="btn btn-secondary">
+                                    <i class="material-icons">person_search</i> Pilih
+                                </button>
+                            </div>
+                            <div id="kelasGuruSuggestions" class="suggestions-box hidden">
+                                <!-- Suggestions will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="kelasMapelInput">Mata Pelajaran:</label>
+                            <input type="text" id="kelasMapelInput" class="form-control" placeholder="Masukkan mata pelajaran">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="kelasJamPerMingguInput">Jumlah Jam per Minggu:</label>
+                            <input type="number" id="kelasJamPerMingguInput" class="form-control" min="1" max="40" placeholder="Masukkan jumlah jam">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="kelasWarnaInput">Warna Mata Pelajaran:</label>
+                            <div class="color-picker">
+                                <input type="color" id="kelasWarnaInput" class="form-control-color">
+                                <div class="preset-colors">
+                                    <button type="button" class="color-preset" data-color="#3498db" style="background-color: #3498db"></button>
+                                    <button type="button" class="color-preset" data-color="#e74c3c" style="background-color: #e74c3c"></button>
+                                    <button type="button" class="color-preset" data-color="#2ecc71" style="background-color: #2ecc71"></button>
+                                    <button type="button" class="color-preset" data-color="#f39c12" style="background-color: #f39c12"></button>
+                                    <button type="button" class="color-preset" data-color="#9b59b6" style="background-color: #9b59b6"></button>
+                                    <button type="button" class="color-preset" data-color="#1abc9c" style="background-color: #1abc9c"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="modal-footer">
+                    <button id="cancelKelasFormBtn" class="btn btn-secondary">Batal</button>
+                    <button id="saveKelasFormBtn" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/dataManager.js"></script>
+    <script src="js/guruManager.js"></script>
+    <script src="js/kelasManager.js"></script>
+    <script src="js/jamManager.js"></script>
+    <script src="js/jadwalManager.js"></script>
+    <script src="js/scheduleGrid.js"></script>
+    <script src="js/guruMapelManager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
